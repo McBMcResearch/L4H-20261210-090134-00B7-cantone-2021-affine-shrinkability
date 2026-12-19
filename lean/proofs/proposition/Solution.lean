@@ -2,10 +2,6 @@ import Target
 
 universe u
 
-section Helpers
-
-variable {E : Type u} [AddCommGroup E] [Module ℝ E] [DecidableEq E]
-
 private lemma convexGeom_ground {α : Type*} [DecidableEq α]
     {ground : Finset α} {closed : Finset α → Prop}
     (hcg : affineShrinkConvexGeometry ground closed) : closed ground := by
@@ -39,31 +35,27 @@ private lemma convexGeom_ground {α : Type*} [DecidableEq α]
       simp
   exact hstep (ground \ ∅).card ∅ hcg.1 rfl
 
-private def convexClosed (Z A : Finset E) : Prop :=
+private def convexClosed {E : Type u} [AddCommGroup E] [Module ℝ E] (Z A : Finset E) : Prop :=
   A ⊆ Z ∧ ∀ z ∈ Z, z ∈ convexHull ℝ (A : Set E) → z ∈ A
 
-private noncomputable def convexCl (Z A : Finset E) : Finset E :=
+private noncomputable def convexCl {E : Type u} [AddCommGroup E] [Module ℝ E] (Z A : Finset E) : Finset E :=
   by classical exact Z.filter (fun z => z ∈ convexHull ℝ (A : Set E))
 
-omit [DecidableEq E] in
-private lemma mem_convexCl {Z A : Finset E} {z : E} :
+private lemma mem_convexCl {E : Type u} [AddCommGroup E] [Module ℝ E] {Z A : Finset E} {z : E} :
     z ∈ convexCl Z A ↔ z ∈ Z ∧ z ∈ convexHull ℝ (A : Set E) := by
   classical
   simp [convexCl]
 
-omit [DecidableEq E] in
-private lemma subset_convexCl {Z A : Finset E} (hAZ : A ⊆ Z) : A ⊆ convexCl Z A := by
+private lemma subset_convexCl {E : Type u} [AddCommGroup E] [Module ℝ E] {Z A : Finset E} (hAZ : A ⊆ Z) : A ⊆ convexCl Z A := by
   intro x hx
   rw [mem_convexCl]
   exact ⟨hAZ hx, subset_convexHull ℝ (A : Set E) hx⟩
 
-omit [DecidableEq E] in
-private lemma convexCl_subset {Z A : Finset E} : convexCl Z A ⊆ Z := by
+private lemma convexCl_subset {E : Type u} [AddCommGroup E] [Module ℝ E] {Z A : Finset E} : convexCl Z A ⊆ Z := by
   intro x hx
   exact (mem_convexCl.mp hx).1
 
-omit [DecidableEq E] in
-private lemma convexCl_closed (Z A : Finset E) : convexClosed Z (convexCl Z A) := by
+private lemma convexCl_closed {E : Type u} [AddCommGroup E] [Module ℝ E] (Z A : Finset E) : convexClosed Z (convexCl Z A) := by
   refine ⟨convexCl_subset, ?_⟩
   intro z hz hmem
   rw [mem_convexCl]
@@ -73,14 +65,13 @@ private lemma convexCl_closed (Z A : Finset E) : convexClosed Z (convexCl Z A) :
     exact (mem_convexCl.mp hx).2
   exact convexHull_min hsub (convex_convexHull ℝ (A : Set E)) hmem
 
-omit [DecidableEq E] in
-private lemma convexClosed_singleton {Z : Finset E} {x : E} (hx : x ∈ Z) :
+private lemma convexClosed_singleton {E : Type u} [AddCommGroup E] [Module ℝ E] {Z : Finset E} {x : E} (hx : x ∈ Z) :
     convexClosed Z {x} := by
   refine ⟨Finset.singleton_subset_iff.mpr hx, ?_⟩
   intro z _ hz
   simpa [convexHull_singleton] using hz
 
-private lemma exists_minimalSupport {Z A : Finset E} {r : E}
+private lemma exists_minimalSupport {E : Type u} [AddCommGroup E] [Module ℝ E] [DecidableEq E] {Z A : Finset E} {r : E}
     (hrZ : r ∈ Z) (hAZ : A ⊆ Z) (hrA : r ∉ A) (hmem : r ∈ convexHull ℝ (A : Set E)) :
     ∃ C ⊆ A, affineShrinkMinimalSupport Z r C := by
   have haux : ∀ k : ℕ, ∀ B : Finset E, B.card = k → B ⊆ A → r ∈ convexHull ℝ (B : Set E) →
@@ -101,7 +92,7 @@ private lemma exists_minimalSupport {Z A : Finset E} {r : E}
         exact ⟨C, hCD.trans hDB, hC⟩
   exact haux A.card A rfl Finset.Subset.rfl hmem
 
-private lemma exists_extreme_not_mem {Z A A' : Finset E}
+private lemma exists_extreme_not_mem {E : Type u} [AddCommGroup E] [Module ℝ E] [DecidableEq E] {Z A A' : Finset E}
     (hA : convexClosed Z A) (hA'Z : A' ⊆ Z) (hAA' : A ⊂ A') :
     ∃ w ∈ A', w ∉ A ∧ w ∉ convexHull ℝ ((A'.erase w : Finset E) : Set E) := by
   classical
@@ -280,7 +271,7 @@ private lemma exists_extreme_not_mem {Z A A' : Finset E}
   have hlt := Finset.card_erase_lt_of_mem hwC
   omega
 
-private lemma convexClosed_convexGeometry (Z : Finset E) :
+private lemma convexClosed_convexGeometry {E : Type u} [AddCommGroup E] [Module ℝ E] [DecidableEq E] (Z : Finset E) :
     affineShrinkConvexGeometry Z (convexClosed Z) := by
   classical
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -325,7 +316,7 @@ private lemma convexClosed_convexGeometry (Z : Finset E) :
       rw [hA_eq_er, Finset.insert_erase hwA']
     exact ⟨w, hA'Z hwA', hwnA, hA'_eq.symm ▸ hA'cl⟩
 
-private lemma convexHull_exchange {C : Finset E} {r s : E}
+private lemma convexHull_exchange {E : Type u} [AddCommGroup E] [Module ℝ E] [DecidableEq E] {C : Finset E} {r s : E}
     (hr : r ∈ convexHull ℝ (C : Set E)) (hs : s ∈ convexHull ℝ (C : Set E))
     (hne : r ≠ s) (hsC : s ∉ C)
     (hmin : ∀ D : Finset E, D ⊆ C → D ≠ C → r ∉ convexHull ℝ (D : Set E)) :
@@ -438,7 +429,7 @@ private lemma convexHull_exchange {C : Finset E} {r s : E}
   rw [Finset.convexHull_eq]
   exact ⟨γ, hγ0, hγ1, hγsum⟩
 
-private lemma not_mem_convexHull_swap {D : Finset E} {r s : E}
+private lemma not_mem_convexHull_swap {E : Type u} [AddCommGroup E] [Module ℝ E] [DecidableEq E] {D : Finset E} {r s : E}
     (hrD : r ∉ convexHull ℝ (D : Set E))
     (hrs : r ∈ convexHull ℝ ((insert s D : Finset E) : Set E))
     (hne : r ≠ s) (hr_nmem : r ∉ D) (hs_nmem : s ∉ D) :
@@ -531,7 +522,6 @@ private lemma not_mem_convexHull_swap {D : Finset E} {r s : E}
   rw [Finset.convexHull_eq]
   exact ⟨γ, hγ0, hγ1, hγsum⟩
 
-end Helpers
 
 theorem wishpool_solution : wishpool_target_prop := by
   intro E _ _ _ Z S _hZ hSZ
